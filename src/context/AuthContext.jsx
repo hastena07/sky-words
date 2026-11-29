@@ -10,7 +10,17 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const token = authService.getToken();
-    if (token) setIsAuth(true);
+    if (token) {
+      setIsAuth(true);
+      const saved = localStorage.getItem('user');
+      if (saved) {
+        try {
+          setUser(JSON.parse(saved));
+        } catch {
+          localStorage.removeItem('user');
+        }
+      }
+    }
     setLoading(false);
   }, []);
 
@@ -18,18 +28,21 @@ export function AuthProvider({ children }) {
     const userData = await authService.login(loginValue, password);
     setIsAuth(true);
     setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
     return userData;
   };
 
-  const register = async (loginValue, name, password) => {
-    const userData = await authService.register(loginValue, name, password);
+  const register = async (email, name, password) => {
+    const userData = await authService.register(email, name, password);
     setIsAuth(true);
     setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
     return userData;
   };
 
   const logout = () => {
     authService.logout();
+    localStorage.removeItem('user');
     setIsAuth(false);
     setUser(null);
   };
@@ -40,6 +53,7 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
+
 
 export function useAuth() {
   const ctx = useContext(AuthContext);

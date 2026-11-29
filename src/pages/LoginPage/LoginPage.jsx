@@ -17,9 +17,15 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!loginValue.trim() || !password) {
+      setError('Заполните логин и пароль');
+      return;
+    }
+
     setLoading(true);
     try {
-      await login(loginValue, password);
+      await login(loginValue.trim(), password);
       navigate('/');
     } catch (err) {
       setError(err.message);
@@ -35,8 +41,8 @@ export default function LoginPage() {
         <LoginForm onSubmit={handleSubmit}>
           {error && <LoginError>{error}</LoginError>}
           <LoginInput
-            type="text"
-            placeholder="Логин"
+            type="email"
+            placeholder="Эл. почта"
             value={loginValue}
             onChange={(e) => setLoginValue(e.target.value)}
             required
@@ -48,7 +54,7 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <LoginBtn type="submit" disabled={loading}>
+          <LoginBtn type="submit" disabled={loading || !loginValue || !password}>
             {loading ? 'Вход...' : 'Войти'}
           </LoginBtn>
           <LoginGroup>

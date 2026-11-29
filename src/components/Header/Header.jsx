@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import PopUser from '../PopUser/PopUser.jsx';
 import {
@@ -9,6 +9,18 @@ import { Container } from '../../App.styled.js';
 
 export default function Header({ onNewCard, onExit, isDark, onThemeToggle }) {
   const [userOpen, setUserOpen] = useState(false);
+  const navRef = useRef(null);
+
+  useEffect(() => {
+    if (!userOpen) return;
+    const onDocClick = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setUserOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [userOpen]);
 
   return (
     <HeaderBlock>
@@ -19,13 +31,14 @@ export default function Header({ onNewCard, onExit, isDark, onThemeToggle }) {
               <img src="/images/logo.png" alt="Skypro Kanban" />
             </Link>
           </HeaderLogo>
-          <HeaderNav>
+          <HeaderNav ref={navRef}>
             <BtnMainNew type="button" onClick={onNewCard}>
               Создать новую задачу
             </BtnMainNew>
             <HeaderUser
               type="button"
               aria-expanded={userOpen}
+              aria-haspopup="menu"
               onClick={() => setUserOpen((p) => !p)}
             >
               Ivan Ivanov

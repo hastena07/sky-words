@@ -18,9 +18,19 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!name.trim() || !email.trim() || !password) {
+      setError('Заполните все поля');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Пароль должен содержать минимум 6 символов');
+      return;
+    }
+
     setLoading(true);
     try {
-      await register(name, email, password);
+      await register(email.trim(), name.trim(), password);
       navigate('/');
     } catch (err) {
       setError(err.message);
@@ -55,6 +65,7 @@ export default function RegisterPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            minLength={6}
           />
           <RegisterBtn type="submit" disabled={loading}>
             {loading ? 'Регистрация...' : 'Зарегистрироваться'}

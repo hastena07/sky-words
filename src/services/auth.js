@@ -6,7 +6,7 @@ export async function register(email, name, password) {
 
   const data = await request('/user', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': '' },
     body: JSON.stringify(payload),
   });
 

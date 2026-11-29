@@ -7,7 +7,11 @@ import { Container } from '../../App.styled.js';
 export default function Main({ tasks, isLoading, onCardClick }) {
   const grouped = useMemo(() => {
     const map = Object.fromEntries(statuses.map((s) => [s, []]));
-    tasks.forEach((t) => map[t.status]?.push(t));
+    const list = Array.isArray(tasks) ? tasks : [];
+    list.forEach((t) => {
+      const key = map[t.status] ? t.status : 'Без статуса';
+      map[key].push(t);
+    });
     return map;
   }, [tasks]);
 
@@ -22,7 +26,7 @@ export default function Main({ tasks, isLoading, onCardClick }) {
               <Column
                 key={status}
                 title={status}
-                tasks={grouped[status]}
+                tasks={grouped[status] || []}
                 onCardClick={onCardClick}
               />
             ))}

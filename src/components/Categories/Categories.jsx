@@ -15,7 +15,7 @@ export default function Categories({
   readOnly = false,
   variant = 'default',
 }) {
-  const items = readOnly && selected ? [selected] : topics;
+  const items = readOnly ? (selected ? [selected] : []) : topics;
 
   return (
     <CategoriesBlock $variant={variant}>

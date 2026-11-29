@@ -11,7 +11,6 @@ const topicKey = {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// безопасное форматирование: при невалидной дате вернёт ''
 const formatDate = (value) => {
   if (!value) return '';
   const d = new Date(value);
@@ -40,7 +39,8 @@ export default function Card({ task, onClick }) {
         </CardGroup>
         <CardContent>
           <CardLink
-            href="#"
+            as="button"
+            type="button"
             onClick={handleOpen}
             aria-label={`Открыть задачу «${task.title}»`}
           >

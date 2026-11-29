@@ -13,26 +13,27 @@ export default function BoardPage({ isDark, onThemeToggle }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const loadTasks = useCallback(async () => {
+  const loadTasks = useCallback(async (signal) => {
     setIsLoading(true);
     setError('');
     try {
       const tasks = await getTasks();
+      if (signal?.cancelled) return;
       setData(tasks);
     } catch (err) {
+      if (signal?.cancelled) return;
       setError(err.message);
     } finally {
-      setIsLoading(false);
+      if (!signal?.cancelled) setIsLoading(false);
     }
   }, []);
 
-  // перезагружаем при каждом возврате на доску:
-  // location.key меняется при любой навигации, даже на тот же путь
   useEffect(() => {
-    if (location.pathname === '/') {
-      loadTasks();
-    }
-  }, [location.key, location.pathname, loadTasks]);
+    if (location.pathname !== '/') return;
+    const signal = { cancelled: false };
+    loadTasks(signal);
+    return () => { signal.cancelled = true; };
+  }, [location.pathname, loadTasks]);
 
   return (
     <Wrapper>
@@ -45,7 +46,7 @@ export default function BoardPage({ isDark, onThemeToggle }) {
       {error ? (
         <BoardError>
           <p>{error}</p>
-          <RetryBtn type="button" onClick={loadTasks}>Повторить</RetryBtn>
+          <RetryBtn type="button" onClick={() => loadTasks()}>Повторить</RetryBtn>
         </BoardError>
       ) : (
         <Main

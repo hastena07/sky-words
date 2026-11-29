@@ -46,6 +46,7 @@ export const CardPageTop = styled.div`
   align-items: center;
   justify-content: space-between;
   margin-bottom: 18px;
+  gap: 12px;
 `;
 
 export const CardPageTitle = styled.h3`
@@ -92,7 +93,7 @@ export const StatusItem = styled.div`
   padding: 11px 14px 10px;
   font-size: 14px;
   line-height: 1;
-  cursor: ${({ onClick }) => (onClick ? 'pointer' : 'default')};
+  cursor: ${({ $clickable }) => ($clickable ? 'pointer' : 'default')};
   background: ${({ $active, theme }) => ($active ? theme.colors.gray.bg : 'transparent')};
   color: ${({ $active, theme }) => ($active ? theme.colors.white : theme.colors.textMuted)};
 `;

@@ -21,6 +21,9 @@ export const GlobalStyle = createGlobalStyle`
     outline: none;
     font-family: inherit;
   }
+  button:disabled {
+    cursor: not-allowed;
+  }
   ul li {
     list-style: none;
   }
@@ -33,18 +36,22 @@ export const GlobalStyle = createGlobalStyle`
     color: ${({ theme }) => theme.colors.textMain};
     background-color: ${({ theme }) => theme.colors.bgWrapper};
   }
+  :focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 2px;
+  }
   @keyframes card-animation {
-    0% { height: 0; opacity: 0; }
-    100% { height: auto; opacity: 1; }
+    0% { max-height: 0; opacity: 0; }
+    100% { max-height: 200px; opacity: 1; }
   }
 `;
 
 export const Wrapper = styled.div`
   max-width: 100%;
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
   overflow: hidden;
-  background-color: rgba(234, 238, 246, 1);
+  background-color: ${({ theme }) => theme.colors.bgMain};
 `;
 
 export const Container = styled.div`

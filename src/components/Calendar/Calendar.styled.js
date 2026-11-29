@@ -65,7 +65,7 @@ export const DayName = styled.div`
   @media screen and (max-width: 660px) { font-size: 14px; }
 `;
 
-// убрали фиксированную height — контейнер растёт по содержимому
+
 export const Cells = styled.div`
   width: 182px;
   display: flex;

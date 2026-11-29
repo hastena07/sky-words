@@ -111,7 +111,9 @@ export const NewCardCalendar = styled.div`
 `;
 
 export const NewCardCreateBtn = styled.button`
-  float: right;
+  display: block;
+  margin-left: auto;
+  margin-top: 20px;
   width: 132px;
   height: 30px;
   background-color: ${({ theme }) => theme.colors.primary};
@@ -127,7 +129,7 @@ export const NewCardCreateBtn = styled.button`
   @media screen and (max-width: 495px) {
     width: 100%;
     height: 40px;
-    float: none;
+    margin-left: 0;
   }
 `;
 
