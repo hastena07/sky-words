@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   CalendarWrap, CalendarTtl, CalendarNav, CalendarMonth, CalendarContent,
   DaysNames, DayName, Cells, Cell, Period,
@@ -23,19 +23,59 @@ function buildMonth(year, month) {
     cells.push({ day: d, other: false });
   }
   const total = Math.ceil((startDay + daysInMonth) / 7) * 7;
+  let tail = 1;
   while (cells.length < total) {
-    const d = cells.length - startDay - daysInMonth + 1;
-    cells.push({ day: d, other: true });
+    cells.push({ day: tail++, other: true });
   }
   return cells;
 }
 
 const pad = (n) => String(n).padStart(2, '0');
 
+// принимает { year, month, day } | ISO-строку | null
+const normalizeSelected = (value) => {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return null;
+    return { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() };
+  }
+  if (typeof value === 'object') {
+    const { year, month, day } = value;
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+      return null;
+    }
+    return { year, month, day };
+  }
+  return null;
+};
+
 export default function Calendar({ selected, onChange, readOnly = false }) {
-  const [cursor, setCursor] = useState({ year: 2023, month: 8 });
+  const today = useMemo(() => new Date(), []);
+  const normalized = normalizeSelected(selected);
+
+  const initialCursor = normalized
+    ? { year: normalized.year, month: normalized.month }
+    : { year: today.getFullYear(), month: today.getMonth() };
+
+  const [cursor, setCursor] = useState(initialCursor);
+  const [picked, setPicked] = useState(normalized);
+
+  useEffect(() => {
+    if (normalized) {
+      setPicked(normalized);
+      setCursor({ year: normalized.year, month: normalized.month });
+    } else {
+      setPicked(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+
   const cells = useMemo(() => buildMonth(cursor.year, cursor.month), [cursor]);
-  const currentDay = 8;
+
+  const isCurrentMonth =
+    today.getFullYear() === cursor.year && today.getMonth() === cursor.month;
+  const currentDay = isCurrentMonth ? today.getDate() : null;
 
   const shift = (delta) => {
     setCursor((prev) => {
@@ -47,9 +87,23 @@ export default function Calendar({ selected, onChange, readOnly = false }) {
     });
   };
 
-  const period = selected
-    ? `${pad(selected)}.${pad(cursor.month + 1)}.${String(cursor.year).slice(-2)}`
+  const handlePick = (day) => {
+    if (readOnly) return;
+    const date = { year: cursor.year, month: cursor.month, day };
+    setPicked(date);
+    onChange?.(date);
+  };
+
+  const period = picked
+    ? `${pad(picked.day)}.${pad(picked.month + 1)}.${String(picked.year).slice(-2)}`
     : null;
+
+  const isActive = (c) =>
+    !c.other &&
+    picked &&
+    picked.day === c.day &&
+    picked.month === cursor.month &&
+    picked.year === cursor.year;
 
   return (
     <CalendarWrap>
@@ -72,9 +126,9 @@ export default function Calendar({ selected, onChange, readOnly = false }) {
             <Cell
               key={c.other ? `o-${idx}` : c.day}
               $other={c.other}
-              $active={!c.other && selected === c.day}
-              $current={!c.other && c.day === currentDay}
-              onClick={() => !c.other && !readOnly && onChange?.(c.day)}
+              $active={isActive(c)}
+              $current={!c.other && currentDay !== null && c.day === currentDay}
+              onClick={() => handlePick(c.day)}
             >
               {c.day}
             </Cell>

@@ -44,7 +44,9 @@ export const CalendarMonth = styled.div`
   font-weight: 600;
 `;
 
-export const CalendarContent = styled.div`margin-bottom: 12px;`;
+export const CalendarContent = styled.div`
+  margin-bottom: 8px;
+`;
 
 export const DaysNames = styled.div`
   display: flex;
@@ -63,15 +65,15 @@ export const DayName = styled.div`
   @media screen and (max-width: 660px) { font-size: 14px; }
 `;
 
+// убрали фиксированную height — контейнер растёт по содержимому
 export const Cells = styled.div`
   width: 182px;
-  height: 126px;
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
 
   @media screen and (max-width: 660px) {
     width: 344px;
-    height: auto;
     justify-content: space-around;
   }
 `;
@@ -105,9 +107,11 @@ export const Cell = styled.div`
 
 export const Period = styled.div`
   padding: 0 7px;
+  margin-top: 8px;
   color: ${({ theme }) => theme.colors.textMuted};
   font-size: 10px;
-  line-height: 1;
+  line-height: 1.3;
+  min-height: 13px;
 
   span { color: ${({ theme }) => theme.colors.textMain}; }
 

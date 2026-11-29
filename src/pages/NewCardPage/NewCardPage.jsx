@@ -10,6 +10,18 @@ import {
   NewCardError,
 } from './NewCardPage.styled.js';
 
+// безопасная сборка ISO → string | null
+const toIso = (date) => {
+  if (!date || typeof date !== 'object') return null;
+  const { year, month, day } = date;
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+    return null;
+  }
+  const d = new Date(year, month, day, 12, 0, 0);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString();
+};
+
 export default function NewCardPage() {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
@@ -23,10 +35,18 @@ export default function NewCardPage() {
 
   const handleSubmit = async (e) => {
     e?.preventDefault();
-    if (!title.trim() || !date) {
-      setError('Заполните название и выберите дату');
+
+    if (!title.trim() || !description.trim() || !date || !topic) {
+      setError('Заполните название, описание, выберите дату и категорию');
       return;
     }
+
+    const iso = toIso(date);
+    if (!iso) {
+      setError('Выберите корректную дату');
+      return;
+    }
+
     setError('');
     setLoading(true);
     try {
@@ -35,7 +55,7 @@ export default function NewCardPage() {
         description: description.trim(),
         topic,
         status: 'Без статуса',
-        date: new Date(2023, 8, date).toISOString(),
+        date: iso,
       });
       close();
     } catch (err) {
