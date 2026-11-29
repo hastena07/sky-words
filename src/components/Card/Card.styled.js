@@ -69,6 +69,12 @@ export const CardContent = styled.div`
 
 export const CardLink = styled.a`
   display: block;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
 `;
 
 export const CardTitle = styled.h3`

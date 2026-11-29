@@ -10,7 +10,6 @@ import {
   NewCardError,
 } from './NewCardPage.styled.js';
 
-// безопасная сборка ISO → string | null
 const toIso = (date) => {
   if (!date || typeof date !== 'object') return null;
   const { year, month, day } = date;
@@ -34,13 +33,12 @@ export default function NewCardPage() {
   const close = () => navigate('/');
 
   const handleSubmit = async (e) => {
-    e?.preventDefault();
+    e.preventDefault();
 
-    if (!title.trim() || !description.trim() || !date || !topic) {
-      setError('Заполните название, описание, выберите дату и категорию');
+    if (!title.trim() || !description.trim() || !date) {
+      setError('Заполните название, описание и выберите дату');
       return;
     }
-
     const iso = toIso(date);
     if (!iso) {
       setError('Выберите корректную дату');
@@ -80,6 +78,7 @@ export default function NewCardPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Введите название задачи..."
+                maxLength={120}
                 autoFocus
               />
             </NewCardBlockField>
@@ -90,17 +89,18 @@ export default function NewCardPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Введите описание задачи..."
+                maxLength={2000}
               />
             </NewCardBlockField>
+            <NewCardCreateBtn type="submit" disabled={loading}>
+              {loading ? 'Создание...' : 'Создать задачу'}
+            </NewCardCreateBtn>
           </NewCardForm>
           <NewCardCalendar>
             <Calendar selected={date} onChange={setDate} />
           </NewCardCalendar>
         </NewCardRow>
         <Categories selected={topic} onSelect={setTopic} />
-        <NewCardCreateBtn type="button" onClick={handleSubmit} disabled={loading}>
-          {loading ? 'Создание...' : 'Создать задачу'}
-        </NewCardCreateBtn>
       </NewCardBlock>
     </NewCardWrapper>
   );

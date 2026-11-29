@@ -5,12 +5,29 @@ import { statuses } from '../../data.js';
 import { getTask, updateTask, deleteTask } from '../../services/tasks.js';
 import {
   CardPageWrapper, CardPageBlock, CardPageContent, CardPageTop,
-  CardPageTitle, CardPageTopic, CardId, StatusBlock, StatusThemes,
+  CardPageTitle, CardPageTopic, StatusBlock, StatusThemes,
   StatusItem, CardPageRow, CardPageForm, CardPageLabel, CardPageArea,
   CardPageBtns, BtnGroup, Btn, CardError,
 } from './CardPage.styled.js';
 
 const topicKey = { 'Web Design': 'orange', Research: 'green', Copywriting: 'purple' };
+
+const fromIso = (value) => {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() };
+};
+
+const toIso = (date) => {
+  if (!date || typeof date !== 'object') return null;
+  const { year, month, day } = date;
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+    return null;
+  }
+  const d = new Date(year, month, day, 12, 0, 0);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+};
 
 export default function CardPage() {
   const { id } = useParams();
@@ -27,12 +44,16 @@ export default function CardPage() {
     getTask(id)
       .then((t) => {
         if (cancelled) return;
+        if (!t) {
+          setError('Задача не найдена');
+          return;
+        }
         setTask(t);
         setDraft({
           title: t.title,
           description: t.description || '',
           status: t.status,
-          date: new Date(t.date).getDate(),
+          date: fromIso(t.date),
         });
       })
       .catch((err) => !cancelled && setError(err.message))
@@ -43,13 +64,22 @@ export default function CardPage() {
   const close = () => navigate('/');
 
   const handleSave = async () => {
+    if (!draft.title?.trim()) {
+      setError('Название задачи не может быть пустым');
+      return;
+    }
+    const iso = toIso(draft.date);
+    if (!iso) {
+      setError('Выберите корректную дату');
+      return;
+    }
     try {
       await updateTask(id, {
-        title: draft.title,
-        description: draft.description,
+        title: draft.title.trim(),
+        description: (draft.description || '').trim(),
         status: draft.status,
         topic: task.topic,
-        date: new Date(2023, 8, draft.date).toISOString(),
+        date: iso,
       });
       close();
     } catch (err) {
@@ -93,7 +123,6 @@ export default function CardPage() {
     <CardPageWrapper onClick={close}>
       <CardPageBlock onClick={(e) => e.stopPropagation()}>
         <CardPageContent>
-          <CardId>Задача №{id}</CardId>
           <CardPageTop>
             <CardPageTitle>{draft.title}</CardPageTitle>
             <CardPageTopic $type={topicKey[task.topic]}>{task.topic}</CardPageTopic>
@@ -107,6 +136,7 @@ export default function CardPage() {
                   <StatusItem
                     key={s}
                     $active={draft.status === s}
+                    $clickable
                     onClick={() => setDraft((p) => ({ ...p, status: s }))}
                   >
                     {s}

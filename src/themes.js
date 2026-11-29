@@ -20,6 +20,7 @@ export const lightTheme = {
     purple: { bg: '#E9D4FF', text: '#9A48F1' },
     gray: { bg: '#94A6BE', text: '#FFFFFF' },
     shadow: '0px 10px 39px 0px rgba(26, 56, 101, 0.21)',
+    error: '#FF4D4D',
   },
   fonts: {
     main: '"Roboto", Arial, Helvetica, sans-serif',
@@ -36,6 +37,7 @@ export const darkTheme = {
     bgPopup: '#20202C',
     bgInput: '#151419',
     textMain: '#FFFFFF',
+    textMuted: '#A8B7CC',
     border: '#4E5566',
     overlay: 'rgba(0, 0, 0, 0.8)',
     shadow: '0px 10px 39px 0px rgba(148, 166, 190, 0.40)',

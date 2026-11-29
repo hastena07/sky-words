@@ -18,25 +18,31 @@ async function request(path = '', options = {}) {
     throw new Error(NETWORK_ERROR_TEXT);
   }
 
-  
   if (response.status >= 500) {
-    
-    console.error(`[API] ${options.method || 'GET'} ${path} → ${response.status}`);
+    if (import.meta.env.DEV) {
+      console.error(`[API] ${options.method || 'GET'} ${path} → ${response.status}`);
+    }
     throw new Error(SERVER_ERROR_TEXT);
   }
 
-  
   let data = null;
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('json')) {
     data = await response.json().catch(() => null);
   } else {
-   
     await response.text().catch(() => null);
   }
 
   if (!response.ok) {
-  
+    
+    if (response.status === 401 && token) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (!path.startsWith('/user')) {
+        window.location.assign('/login');
+      }
+    }
+
     const message =
       data?.error ||
       data?.message ||

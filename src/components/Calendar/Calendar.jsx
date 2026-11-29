@@ -32,7 +32,6 @@ function buildMonth(year, month) {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// принимает { year, month, day } | ISO-строку | null
 const normalizeSelected = (value) => {
   if (!value) return null;
   if (typeof value === 'string') {
@@ -128,6 +127,7 @@ export default function Calendar({ selected, onChange, readOnly = false }) {
               $other={c.other}
               $active={isActive(c)}
               $current={!c.other && currentDay !== null && c.day === currentDay}
+              $readOnly={readOnly}
               onClick={() => handlePick(c.day)}
             >
               {c.day}

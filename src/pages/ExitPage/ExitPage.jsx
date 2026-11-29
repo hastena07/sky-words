@@ -12,7 +12,7 @@ export default function ExitPage() {
 
   const handleExit = () => {
     logout();
-    navigate('/login');
+    navigate('/login', { replace: true });
   };
 
   return (
