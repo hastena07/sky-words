@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useNavigate, Outlet } from 'react-router-dom';
+import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import Header from '../../components/Header/Header.jsx';
 import Main from '../../components/Main/Main.jsx';
 import { getTasks } from '../../services/tasks.js';
@@ -11,6 +11,7 @@ export default function BoardPage({ isDark, onThemeToggle }) {
   const [data, setData] = useState([]);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
 
   const loadTasks = useCallback(async () => {
     setIsLoading(true);
@@ -25,7 +26,13 @@ export default function BoardPage({ isDark, onThemeToggle }) {
     }
   }, []);
 
-  useEffect(() => { loadTasks(); }, [loadTasks]);
+  // перезагружаем при каждом возврате на доску:
+  // location.key меняется при любой навигации, даже на тот же путь
+  useEffect(() => {
+    if (location.pathname === '/') {
+      loadTasks();
+    }
+  }, [location.key, location.pathname, loadTasks]);
 
   return (
     <Wrapper>
