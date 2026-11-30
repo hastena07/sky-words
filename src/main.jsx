@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from 'styled-components';
 import App from './App.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
 import { GlobalStyle } from './App.styled.js';
 import { lightTheme, darkTheme } from './themes.js';
 import './index.css';
@@ -23,11 +22,9 @@ function Root() {
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyle />
-      <AuthProvider>
-        <BrowserRouter>
-          <App isDark={isDark} onThemeToggle={handleThemeToggle} />
-        </BrowserRouter>
-      </AuthProvider>
+      <BrowserRouter>
+        <App isDark={isDark} onThemeToggle={handleThemeToggle} />
+      </BrowserRouter>
     </ThemeProvider>
   );
 }

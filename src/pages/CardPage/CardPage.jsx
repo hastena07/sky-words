@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Calendar from '../../components/Calendar/Calendar.jsx';
 import { statuses } from '../../data.js';
-import { getTask, updateTask, deleteTask } from '../../services/tasks.js';
+import { getTask } from '../../services/tasks.js';
+import { useTasks } from '../../context/TaskContext.jsx';
 import {
   CardPageWrapper, CardPageBlock, CardPageContent, CardPageTop,
   CardPageTitle, CardPageTopic, StatusBlock, StatusThemes,
@@ -32,6 +33,7 @@ const toIso = (date) => {
 export default function CardPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { updateTaskById, deleteTaskById } = useTasks();
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -74,7 +76,7 @@ export default function CardPage() {
       return;
     }
     try {
-      await updateTask(id, {
+      await updateTaskById(id, {
         title: draft.title.trim(),
         description: (draft.description || '').trim(),
         status: draft.status,
@@ -89,7 +91,7 @@ export default function CardPage() {
 
   const handleDelete = async () => {
     try {
-      await deleteTask(id);
+      await deleteTaskById(id);
       close();
     } catch (err) {
       setError(err.message);

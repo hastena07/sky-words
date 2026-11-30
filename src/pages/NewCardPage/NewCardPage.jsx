@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Calendar from '../../components/Calendar/Calendar.jsx';
 import Categories from '../../components/Categories/Categories.jsx';
-import { createTask } from '../../services/tasks.js';
+import { useTasks } from '../../context/TaskContext.jsx';
 import {
   NewCardWrapper, NewCardBlock, NewCardTitle, NewCardClose,
   NewCardRow, NewCardForm, NewCardBlockField, NewCardLabel,
@@ -17,12 +17,12 @@ const toIso = (date) => {
     return null;
   }
   const d = new Date(year, month, day, 12, 0, 0);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toISOString();
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
 };
 
 export default function NewCardPage() {
   const navigate = useNavigate();
+  const { addTask } = useTasks();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [topic, setTopic] = useState('Web Design');
@@ -48,7 +48,7 @@ export default function NewCardPage() {
     setError('');
     setLoading(true);
     try {
-      await createTask({
+      await addTask({
         title: title.trim(),
         description: description.trim(),
         topic,

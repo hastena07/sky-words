@@ -41,12 +41,12 @@ export default function LoginPage() {
         <LoginForm onSubmit={handleSubmit}>
           {error && <LoginError>{error}</LoginError>}
           <LoginInput
-            type="email"
-            placeholder="Эл. почта"
-            value={loginValue}
-            onChange={(e) => setLoginValue(e.target.value)}
-            required
-          />
+          type="text"
+          placeholder="Логин или эл. почта"
+         value={loginValue}
+         onChange={(e) => setLoginValue(e.target.value)}
+          required
+      />
           <LoginInput
             type="password"
             placeholder="Пароль"
