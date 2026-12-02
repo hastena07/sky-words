@@ -17,13 +17,21 @@ export const MainContent = styled.div`
     padding: 0;
   }
 `;
-
-export const Loading = styled.p`
+export const PriorityLegend = styled.div`
   display: flex;
+  gap: 16px;
   align-items: center;
-  justify-content: center;
-  min-height: 300px;
-  font-size: 18px;
-  font-weight: 500;
+  padding: 0 10px;
+  margin-top: 10px;
+  font-size: 12px;
   color: ${({ theme }) => theme.colors.textMuted};
+
+  span { display: inline-flex; align-items: center; gap: 6px; }
+
+  i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
 `;

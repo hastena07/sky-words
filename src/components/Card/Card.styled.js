@@ -6,24 +6,36 @@ export const CardWrap = styled.div`
 `;
 
 export const CardBox = styled.div`
-  width: 220px;
-  height: 130px;
+  position: relative;              /* для абсолютного позиционирования полоски */
+  width: 100%;
+  min-height: 130px;
   background-color: ${({ theme }) => theme.colors.bgCard};
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: stretch;
-  padding: 15px 13px 19px;
+  justify-content: space-between;
+  padding: 15px 13px 19px 18px;    /* чуть больше слева под полоску */
+  overflow: hidden;                /* чтобы полоска не вылезала за скругления */
+  user-select: none;
+`;
+
+export const CardPriorityBar = styled.div`
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: ${({ $color }) => $color || 'transparent'};
 `;
 
 export const CardGroup = styled.div`
   width: 100%;
-  height: 20px;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 `;
 
 export const CardTheme = styled.div`
@@ -60,11 +72,12 @@ export const CardBtn = styled.button`
 `;
 
 export const CardContent = styled.div`
-  height: 64px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
+  flex-grow: 1;
 `;
 
 export const CardLink = styled.a`
@@ -75,6 +88,7 @@ export const CardLink = styled.a`
   text-align: left;
   color: inherit;
   cursor: pointer;
+  width: 100%;
 `;
 
 export const CardTitle = styled.h3`
@@ -83,12 +97,15 @@ export const CardTitle = styled.h3`
   line-height: 18px;
   color: ${({ theme }) => theme.colors.textMain};
   margin-bottom: 10px;
+  word-break: break-word;
+  overflow-wrap: break-word;
 `;
 
 export const CardDate = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  margin-top: auto;
 
   svg { width: 13px; }
 

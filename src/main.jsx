@@ -2,7 +2,12 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from 'styled-components';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 import App from './App.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { TaskProvider } from './context/TaskContext.jsx';
 import { GlobalStyle } from './App.styled.js';
 import { lightTheme, darkTheme } from './themes.js';
 import './index.css';
@@ -22,9 +27,18 @@ function Root() {
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyle />
-      <BrowserRouter>
-        <App isDark={isDark} onThemeToggle={handleThemeToggle} />
-      </BrowserRouter>
+      <AuthProvider>
+        <TaskProvider>
+          <BrowserRouter>
+            <App isDark={isDark} onThemeToggle={handleThemeToggle} />
+            <ToastContainer 
+              position="top-right" 
+              autoClose={3000} 
+              theme={isDark ? 'dark' : 'light'} 
+            />
+          </BrowserRouter>
+        </TaskProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

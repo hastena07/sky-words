@@ -7,14 +7,15 @@ import { Wrapper } from '../../App.styled.js';
 import { BoardError, RetryBtn } from './BoardPage.styled.js';
 
 export default function BoardPage({ isDark, onThemeToggle }) {
-  const { tasks, isLoading, error, loadTasks } = useTasks();
+  const { isLoading, error, loadTasks } = useTasks();
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
+    
     if (location.pathname !== '/') return;
     loadTasks().catch(() => {});
-    
+   
   }, [location.pathname]);
 
   return (
@@ -25,6 +26,7 @@ export default function BoardPage({ isDark, onThemeToggle }) {
         isDark={isDark}
         onThemeToggle={onThemeToggle}
       />
+      
       {error ? (
         <BoardError>
           <p>{error}</p>
@@ -34,8 +36,6 @@ export default function BoardPage({ isDark, onThemeToggle }) {
         </BoardError>
       ) : (
         <Main
-          tasks={tasks}
-          isLoading={isLoading}
           onCardClick={(task) => navigate(`/card/${task._id}`)}
         />
       )}

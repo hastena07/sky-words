@@ -1,3 +1,4 @@
+// src/pages/CardPage/CardPage.jsx
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Calendar from '../../components/Calendar/Calendar.jsx';
@@ -5,13 +6,36 @@ import { statuses } from '../../data.js';
 import { getTask } from '../../services/tasks.js';
 import { useTasks } from '../../context/TaskContext.jsx';
 import {
-  CardPageWrapper, CardPageBlock, CardPageContent, CardPageTop,
-  CardPageTitle, CardPageTopic, StatusBlock, StatusThemes,
-  StatusItem, CardPageRow, CardPageForm, CardPageLabel, CardPageArea,
-  CardPageBtns, BtnGroup, Btn, CardError,
+  getCardPriority,
+  setTaskPriority,
+  PRIORITIES,
+} from '../../utils/cardMeta.js';
+import {
+  CardPageWrapper,
+  CardPageBlock,
+  CardPageContent,
+  CardPageTop,
+  CardPageTitle,
+  CardPageTopic,
+  StatusBlock,
+  StatusThemes,
+  StatusItem,
+  CardPageRow,
+  CardPageForm,
+  CardPageLabel,
+  CardPageArea,
+  CardPageBtns,
+  BtnGroup,
+  Btn,
+  CardError,
+  CardPageInput,
 } from './CardPage.styled.js';
 
-const topicKey = { 'Web Design': 'orange', Research: 'green', Copywriting: 'purple' };
+const topicKey = {
+  'Web Design': 'orange',
+  Research: 'green',
+  Copywriting: 'purple',
+};
 
 const fromIso = (value) => {
   if (!value) return null;
@@ -34,6 +58,7 @@ export default function CardPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { updateTaskById, deleteTaskById } = useTasks();
+
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -43,6 +68,7 @@ export default function CardPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+
     getTask(id)
       .then((t) => {
         if (cancelled) return;
@@ -56,18 +82,25 @@ export default function CardPage() {
           description: t.description || '',
           status: t.status,
           date: fromIso(t.date),
+          priorityId: getCardPriority(t._id).id,
         });
       })
       .catch((err) => !cancelled && setError(err.message))
       .finally(() => !cancelled && setLoading(false));
-    return () => { cancelled = true; };
+
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   const close = () => navigate('/');
 
+  const isFormValid =
+    draft.title?.trim().length > 0 && draft.date !== null;
+
   const handleSave = async () => {
-    if (!draft.title?.trim()) {
-      setError('Название задачи не может быть пустым');
+    if (!isFormValid) {
+      setError('Название задачи не может быть пустым, и должна быть выбрана дата');
       return;
     }
     const iso = toIso(draft.date);
@@ -75,6 +108,7 @@ export default function CardPage() {
       setError('Выберите корректную дату');
       return;
     }
+
     try {
       await updateTaskById(id, {
         title: draft.title.trim(),
@@ -83,6 +117,10 @@ export default function CardPage() {
         topic: task.topic,
         date: iso,
       });
+
+      
+      setTaskPriority(id, draft.priorityId);
+
       close();
     } catch (err) {
       setError(err.message);
@@ -126,8 +164,21 @@ export default function CardPage() {
       <CardPageBlock onClick={(e) => e.stopPropagation()}>
         <CardPageContent>
           <CardPageTop>
-            <CardPageTitle>{draft.title}</CardPageTitle>
-            <CardPageTopic $type={topicKey[task.topic]}>{task.topic}</CardPageTopic>
+            {isEditing ? (
+              <CardPageInput
+                value={draft.title}
+                onChange={(e) =>
+                  setDraft((p) => ({ ...p, title: e.target.value }))
+                }
+                placeholder="Название задачи"
+                maxLength={120}
+              />
+            ) : (
+              <CardPageTitle>{draft.title}</CardPageTitle>
+            )}
+            <CardPageTopic $type={topicKey[task.topic]}>
+              {task.topic}
+            </CardPageTopic>
           </CardPageTop>
 
           <StatusBlock>
@@ -150,9 +201,39 @@ export default function CardPage() {
             </StatusThemes>
           </StatusBlock>
 
+          <StatusBlock>
+            <p>Приоритет</p>
+            <StatusThemes>
+              {isEditing ? (
+                PRIORITIES.map((p) => (
+                  <StatusItem
+                    key={p.id}
+                    $active={draft.priorityId === p.id}
+                    $color={p.color}
+                    $clickable
+                    onClick={() =>
+                      setDraft((prev) => ({ ...prev, priorityId: p.id }))
+                    }
+                  >
+                    {p.label}
+                  </StatusItem>
+                ))
+              ) : (
+                <StatusItem
+                  $active
+                  $color={getCardPriority(id).color}
+                >
+                  {getCardPriority(id).label}
+                </StatusItem>
+              )}
+            </StatusThemes>
+          </StatusBlock>
+
           <CardPageRow>
             <CardPageForm>
-              <CardPageLabel htmlFor="cardDescription">Описание задачи</CardPageLabel>
+              <CardPageLabel htmlFor="cardDescription">
+                Описание задачи
+              </CardPageLabel>
               <CardPageArea
                 id="cardDescription"
                 placeholder="Введите описание задачи..."
@@ -172,24 +253,42 @@ export default function CardPage() {
             </div>
           </CardPageRow>
 
+          {error && <CardError style={{ marginTop: 10 }}>{error}</CardError>}
+
           {!isEditing ? (
             <CardPageBtns>
               <BtnGroup>
                 <Btn $border type="button" onClick={() => setIsEditing(true)}>
                   Редактировать задачу
                 </Btn>
-                <Btn $border type="button" onClick={handleDelete}>Удалить задачу</Btn>
+                <Btn $border type="button" onClick={handleDelete}>
+                  Удалить задачу
+                </Btn>
               </BtnGroup>
-              <Btn type="button" onClick={close}>Закрыть</Btn>
+              <Btn type="button" onClick={close}>
+                Закрыть
+              </Btn>
             </CardPageBtns>
           ) : (
             <CardPageBtns>
               <BtnGroup>
-                <Btn type="button" onClick={handleSave}>Сохранить</Btn>
-                <Btn $border type="button" onClick={() => setIsEditing(false)}>Отменить</Btn>
-                <Btn $border type="button" onClick={handleDelete}>Удалить задачу</Btn>
+                <Btn type="button" onClick={handleSave} disabled={!isFormValid}>
+                  Сохранить
+                </Btn>
+                <Btn
+                  $border
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                >
+                  Отменить
+                </Btn>
+                <Btn $border type="button" onClick={handleDelete}>
+                  Удалить задачу
+                </Btn>
               </BtnGroup>
-              <Btn type="button" onClick={close}>Закрыть</Btn>
+              <Btn type="button" onClick={close}>
+                Закрыть
+              </Btn>
             </CardPageBtns>
           )}
         </CardPageContent>
