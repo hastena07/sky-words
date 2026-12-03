@@ -1,6 +1,5 @@
 import request from './api.js';
 
-// API ждёт { login, name, password }, где login — это email
 export async function register(email, name, password) {
   const payload = { login: email, name, password };
 
@@ -14,7 +13,7 @@ export async function register(email, name, password) {
     localStorage.setItem('token', data.user.token);
     return data.user;
   }
-  // если токена нет — значит, регистрация не удалась
+ 
   throw new Error(data?.error || data?.message || 'Не удалось зарегистрироваться');
 }
 

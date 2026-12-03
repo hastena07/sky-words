@@ -67,7 +67,7 @@ export default function Calendar({ selected, onChange, readOnly = false }) {
     } else {
       setPicked(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [selected]);
 
   const cells = useMemo(() => buildMonth(cursor.year, cursor.month), [cursor]);

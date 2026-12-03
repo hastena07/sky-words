@@ -2,40 +2,44 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Calendar from '../../components/Calendar/Calendar.jsx';
 import Categories from '../../components/Categories/Categories.jsx';
-import { createTask } from '../../services/tasks.js';
+import { useTasks } from '../../context/TaskContext.jsx';
+import { PRIORITIES, setPendingPriority } from '../../utils/cardMeta.js';
 import {
   NewCardWrapper, NewCardBlock, NewCardTitle, NewCardClose,
   NewCardRow, NewCardForm, NewCardBlockField, NewCardLabel,
   NewCardInput, NewCardArea, NewCardCalendar, NewCardCreateBtn,
-  NewCardError,
+  NewCardError, PriorityGroup, PriorityItem,
 } from './NewCardPage.styled.js';
 
 const toIso = (date) => {
   if (!date || typeof date !== 'object') return null;
   const { year, month, day } = date;
-  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
-    return null;
-  }
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
   const d = new Date(year, month, day, 12, 0, 0);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toISOString();
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
 };
 
 export default function NewCardPage() {
   const navigate = useNavigate();
+  const { addTask } = useTasks();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [topic, setTopic] = useState('Web Design');
   const [date, setDate] = useState(null);
+  const [priorityId, setPriorityId] = useState('medium'); 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const close = () => navigate('/');
 
+  const isFormValid =
+    title.trim().length > 0 &&
+    description.trim().length > 0 &&
+    date !== null;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!title.trim() || !description.trim() || !date) {
+    if (!isFormValid) {
       setError('Заполните название, описание и выберите дату');
       return;
     }
@@ -48,7 +52,10 @@ export default function NewCardPage() {
     setError('');
     setLoading(true);
     try {
-      await createTask({
+      
+      setPendingPriority(priorityId);
+
+      await addTask({
         title: title.trim(),
         description: description.trim(),
         topic,
@@ -69,6 +76,7 @@ export default function NewCardPage() {
         <NewCardTitle>Создание задачи</NewCardTitle>
         <NewCardClose type="button" onClick={close}>✖</NewCardClose>
         {error && <NewCardError>{error}</NewCardError>}
+
         <NewCardRow>
           <NewCardForm onSubmit={handleSubmit}>
             <NewCardBlockField>
@@ -82,6 +90,7 @@ export default function NewCardPage() {
                 autoFocus
               />
             </NewCardBlockField>
+
             <NewCardBlockField>
               <NewCardLabel htmlFor="textArea">Описание задачи</NewCardLabel>
               <NewCardArea
@@ -92,14 +101,35 @@ export default function NewCardPage() {
                 maxLength={2000}
               />
             </NewCardBlockField>
-            <NewCardCreateBtn type="submit" disabled={loading}>
+
+            {}
+            <NewCardBlockField>
+              <NewCardLabel>Приоритет</NewCardLabel>
+              <PriorityGroup>
+                {PRIORITIES.map((p) => (
+                  <PriorityItem
+                    key={p.id}
+                    type="button"
+                    $active={priorityId === p.id}
+                    $color={p.color}
+                    onClick={() => setPriorityId(p.id)}
+                  >
+                    {p.label}
+                  </PriorityItem>
+                ))}
+              </PriorityGroup>
+            </NewCardBlockField>
+
+            <NewCardCreateBtn type="submit" disabled={loading || !isFormValid}>
               {loading ? 'Создание...' : 'Создать задачу'}
             </NewCardCreateBtn>
           </NewCardForm>
+
           <NewCardCalendar>
             <Calendar selected={date} onChange={setDate} />
           </NewCardCalendar>
         </NewCardRow>
+
         <Categories selected={topic} onSelect={setTopic} />
       </NewCardBlock>
     </NewCardWrapper>
