@@ -96,18 +96,24 @@ export default function CardPage() {
   const close = () => navigate('/');
 
   const isFormValid =
-    draft.title?.trim().length > 0 && draft.date !== null;
+  draft.title?.trim().length > 0 &&
+  draft.description?.trim().length > 0 &&
+  draft.date !== null;
 
   const handleSave = async () => {
-    if (!isFormValid) {
-      setError('Название задачи не может быть пустым, и должна быть выбрана дата');
-      return;
-    }
-    const iso = toIso(draft.date);
-    if (!iso) {
-      setError('Выберите корректную дату');
-      return;
-    }
+  if (!draft.title?.trim()) {
+    setError('Название задачи не может быть пустым');
+    return;
+  }
+  if (!draft.description?.trim()) {
+    setError('Описание задачи не может быть пустым');
+    return;
+  }
+  const iso = toIso(draft.date);
+  if (!iso) {
+    setError('Выберите корректную дату');
+    return;
+  }
 
     try {
       await updateTaskById(id, {

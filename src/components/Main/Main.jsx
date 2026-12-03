@@ -1,3 +1,4 @@
+// src/components/Main/Main.jsx
 import { useMemo } from 'react';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import Column from '../Column/Column.jsx';
@@ -10,7 +11,6 @@ import { PRIORITY_LIST } from '../../utils/cardMeta.js';
 
 export default function Main({ onCardClick }) {
   const { tasks, isLoading, moveTask } = useTasks();
-
     const grouped = useMemo(() => {
     const map = Object.fromEntries(statuses.map((s) => [s, []]));
     const list = Array.isArray(tasks) ? tasks : [];
@@ -24,15 +24,15 @@ export default function Main({ onCardClick }) {
   
   const onDragEnd = (result) => {
     const { destination, source, draggableId } = result;
-    
-       if (!destination) return;
+        
+    if (!destination) return;
         
     if (
       destination.droppableId === source.droppableId &&
       destination.index === source.index
     ) return;
-    
-      moveTask(draggableId, destination.droppableId);
+        
+    moveTask(draggableId, destination.droppableId);
   };
 
   return (
@@ -54,7 +54,7 @@ export default function Main({ onCardClick }) {
           
           <MainContent>
             {statuses.map((status) => (
-              <div key={status} style={{ width: '20%', margin: '0 auto' }}>
+              <div key={status} style={{ width: '20%' }}>
                 <SkeletonTitle />
                 <SkeletonCard />
                 <SkeletonCard />
