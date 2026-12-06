@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import PopUser from '../PopUser/PopUser.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import {
   HeaderBlock, HeaderBlockInner, HeaderLogo, HeaderNav,
   BtnMainNew, HeaderUser,
@@ -8,6 +9,7 @@ import {
 import { Container } from '../../App.styled.js';
 
 export default function Header({ onNewCard, onExit, isDark, onThemeToggle }) {
+  const { user } = useAuth();
   const [userOpen, setUserOpen] = useState(false);
   const navRef = useRef(null);
 
@@ -41,7 +43,7 @@ export default function Header({ onNewCard, onExit, isDark, onThemeToggle }) {
               aria-haspopup="menu"
               onClick={() => setUserOpen((p) => !p)}
             >
-              Ivan Ivanov
+              {user?.name || 'Пользователь'}
             </HeaderUser>
             {userOpen && (
               <PopUser

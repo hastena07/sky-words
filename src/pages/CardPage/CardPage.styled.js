@@ -171,3 +171,16 @@ export const CardError = styled.p`
   font-size: 14px;
   margin: 10px 0;
 `;
+export const CardPageInput = styled.input`
+  color: ${({ theme }) => theme.colors.textMain};
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  background: transparent;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: 4px;
+  padding: 4px 8px;
+  width: 100%;
+  max-width: 300px;
+  outline: none;
+`;

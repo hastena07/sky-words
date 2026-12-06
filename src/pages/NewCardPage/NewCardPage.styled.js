@@ -138,3 +138,26 @@ export const NewCardError = styled.p`
   font-size: 14px;
   margin-bottom: 10px;
 `;
+export const PriorityGroup = styled.div`
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+`;
+
+export const PriorityItem = styled.button`
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background-color: ${({ $active, $color }) => ($active ? $color : 'transparent')};
+  color: ${({ $active }) => ($active ? '#fff' : '#94A6BE')};
+  border: 1.5px solid ${({ $color }) => $color};
+  transition: background-color 0.2s, color 0.2s;
+
+  &:hover {
+    background-color: ${({ $active, $color }) => ($active ? $color : $color + '22')};
+  }
+`;

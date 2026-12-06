@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
-import {
-  NotFoundWrap, NotFoundCode, NotFoundText, NotFoundLink,
-} from './NotFoundPage.styled.js';
+import { NotFoundWrapper, NotFoundBlock, NotFoundTitle, NotFoundBtn } from './NotFoundPage.styled.js';
 
 export default function NotFoundPage() {
   return (
-    <NotFoundWrap>
-      <NotFoundCode>404</NotFoundCode>
-      <NotFoundText>Страница не найдена</NotFoundText>
-      <NotFoundLink as={Link} to="/">Вернуться на главную</NotFoundLink>
-    </NotFoundWrap>
+    <NotFoundWrapper>
+      <NotFoundBlock>
+        <NotFoundTitle>404</NotFoundTitle>
+        <p>Страница не найдена</p>
+        <NotFoundBtn as={Link} to="/">Вернуться на главную</NotFoundBtn>
+      </NotFoundBlock>
+    </NotFoundWrapper>
   );
 }
